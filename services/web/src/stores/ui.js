@@ -5,6 +5,7 @@ let nextToastId = 1
 
 export const useUiStore = defineStore('ui', () => {
   const toasts = ref([])
+  const homeRefreshTick = ref(0)
 
   function pushToast(message, type = 'info') {
     const id = nextToastId++
@@ -18,8 +19,14 @@ export const useUiStore = defineStore('ui', () => {
     toasts.value = toasts.value.filter((item) => item.id !== id)
   }
 
+  function refreshHome() {
+    homeRefreshTick.value += 1
+  }
+
   return {
+    homeRefreshTick,
     toasts,
+    refreshHome,
     pushToast,
     removeToast,
   }

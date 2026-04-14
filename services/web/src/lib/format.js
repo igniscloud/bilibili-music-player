@@ -1,5 +1,5 @@
 export function formatDuration(value) {
-  const total = Number(value || 0)
+  const total = Math.max(0, Math.floor(Number(value || 0)))
   const hours = Math.floor(total / 3600)
   const minutes = Math.floor((total % 3600) / 60)
   const seconds = total % 60

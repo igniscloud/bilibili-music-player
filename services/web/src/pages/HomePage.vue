@@ -1,43 +1,28 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
 
 import StatePanel from '@/components/StatePanel.vue'
 import TrackCard from '@/components/TrackCard.vue'
-import { api } from '@/lib/api'
 import { useFavoritesStore } from '@/stores/favorites'
+import { useHomeStore } from '@/stores/home'
 import { usePlayerStore } from '@/stores/player'
+import { useUiStore } from '@/stores/ui'
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const playerStore = usePlayerStore()
 const favoritesStore = useFavoritesStore()
+const homeStore = useHomeStore()
+const uiStore = useUiStore()
 const { currentTrack } = storeToRefs(playerStore)
-
-const loading = ref(true)
-const error = ref('')
-const homeData = ref({
-  hero: null,
-  sections: [],
-  search_hint: '',
-})
+const { data: homeData, error, loading } = storeToRefs(homeStore)
+const { homeRefreshTick } = storeToRefs(uiStore)
 
 const quickKeywords = ['周杰伦', '米津玄师', '原神 BGM', '洛天依', 'Live 现场']
-
-async function loadHome() {
-  loading.value = true
-  error.value = ''
-  try {
-    homeData.value = await api.getHome()
-  } catch (loadError) {
-    error.value = loadError.message
-  } finally {
-    loading.value = false
-  }
-}
 
 async function favoriteTrack(track) {
   const result = await favoritesStore.toggleFavorite(track, route.fullPath)
@@ -51,7 +36,13 @@ function openSearch(keyword) {
 }
 
 onMounted(() => {
-  loadHome()
+  homeStore.fetchHome()
+})
+
+watch(homeRefreshTick, (value, previousValue) => {
+  if (value !== previousValue) {
+    homeStore.fetchHome(true)
+  }
 })
 </script>
 
@@ -121,7 +112,7 @@ onMounted(() => {
       :title="t('states.networkError')"
       :description="error"
       :button-text="t('actions.retry')"
-      @action="loadHome"
+      @action="homeStore.fetchHome(true)"
     />
 
     <template v-else-if="!loading">

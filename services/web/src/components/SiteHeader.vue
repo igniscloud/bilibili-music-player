@@ -5,11 +5,13 @@ import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 
 import { useSessionStore } from '@/stores/session'
+import { useUiStore } from '@/stores/ui'
 
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const sessionStore = useSessionStore()
+const uiStore = useUiStore()
 const { profile, loading } = storeToRefs(sessionStore)
 const keyword = ref('')
 
@@ -29,6 +31,14 @@ function submitSearch() {
     return
   }
   router.push({ name: 'search', query: { q: query } })
+}
+
+function handleHomeClick(event) {
+  if (route.name !== 'home') {
+    return
+  }
+  event.preventDefault()
+  uiStore.refreshHome()
 }
 </script>
 
@@ -57,17 +67,26 @@ function submitSearch() {
           <RouterLink
             :to="{ name: 'home' }"
             class="rounded-full px-4 py-2 text-sm font-semibold transition"
-            :class="route.name === 'home' ? 'bg-slate-950 text-white' : 'text-slate-600 hover:bg-slate-100'"
+            :class="route.name === 'home' ? 'bg-white text-slate-950 ring-1 ring-slate-200 shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
+            @click="handleHomeClick"
           >
             {{ t('nav.home') }}
           </RouterLink>
           <RouterLink
             :to="{ name: 'favorites' }"
             class="rounded-full px-4 py-2 text-sm font-semibold transition"
-            :class="route.name === 'favorites' ? 'bg-slate-950 text-white' : 'text-slate-600 hover:bg-slate-100'"
+            :class="route.name === 'favorites' ? 'bg-white text-slate-950 ring-1 ring-slate-200 shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
           >
             {{ t('nav.favorites') }}
           </RouterLink>
+          <a
+            href="https://github.com/pleasewhy/bilibili-music"
+            target="_blank"
+            rel="noreferrer"
+            class="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
+          >
+            GitHub
+          </a>
         </nav>
 
         <div class="hidden min-w-[220px] justify-end md:flex">
@@ -112,16 +131,16 @@ function submitSearch() {
           class="surface-card flex h-14 flex-1 items-center gap-3 rounded-[20px] px-4"
           @submit.prevent="submitSearch"
         >
-          <span class="text-lg text-brand">⌕</span>
+          <span class="shrink-0 text-lg text-brand">⌕</span>
           <input
             v-model="keyword"
             type="search"
-            class="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+            class="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
             :placeholder="t('nav.searchPlaceholder')"
           />
           <button
             type="submit"
-            class="inline-flex h-10 items-center justify-center rounded-2xl bg-slate-950 px-4 text-sm font-semibold text-white transition hover:bg-slate-800"
+            class="inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-2xl bg-slate-950 px-5 text-sm font-semibold text-white transition hover:bg-slate-800"
           >
             搜索
           </button>
@@ -131,17 +150,26 @@ function submitSearch() {
           <RouterLink
             :to="{ name: 'home' }"
             class="flex-1 rounded-2xl px-4 py-3 text-center text-sm font-semibold"
-            :class="route.name === 'home' ? 'bg-slate-950 text-white' : 'surface-card text-slate-700'"
+            :class="route.name === 'home' ? 'bg-white text-slate-950 ring-1 ring-slate-200 shadow-sm' : 'surface-card text-slate-700'"
+            @click="handleHomeClick"
           >
             {{ t('nav.home') }}
           </RouterLink>
           <RouterLink
             :to="{ name: 'favorites' }"
             class="flex-1 rounded-2xl px-4 py-3 text-center text-sm font-semibold"
-            :class="route.name === 'favorites' ? 'bg-slate-950 text-white' : 'surface-card text-slate-700'"
+            :class="route.name === 'favorites' ? 'bg-white text-slate-950 ring-1 ring-slate-200 shadow-sm' : 'surface-card text-slate-700'"
           >
             {{ t('nav.favorites') }}
           </RouterLink>
+          <a
+            href="https://github.com/pleasewhy/bilibili-music"
+            target="_blank"
+            rel="noreferrer"
+            class="surface-card flex-1 rounded-2xl px-4 py-3 text-center text-sm font-semibold text-slate-700"
+          >
+            GitHub
+          </a>
         </div>
       </div>
     </div>
